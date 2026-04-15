@@ -16,8 +16,10 @@ export interface KanaCharacter {
 }
 
 export interface QuizQuestion {
-  character: KanaCharacter;
+  /** One or more characters shown in this question (multi-char mode shows all). */
+  characters: KanaCharacter[];
   options: string[];
+  /** Romaji for a single char, or "a · ka · sa" joined string for multi-char. */
   correctAnswer: string;
 }
 
@@ -34,7 +36,8 @@ export interface QuizConfig {
   kanaTypes: KanaType[];
   /** Which kana rows (e.g. 'ka', 'ga', 'ki') to draw quiz questions from */
   selectedRows: string[];
-  optionCount: number;    // 2–8
-  questionCount: number;  // 1–7
-  timeLimit: number | null; // seconds; null = no limit
+  optionCount: number;         // 2–8: number of answer choices shown
+  questionCount: number;       // 1–100
+  charsPerQuestion: number;    // 1–8: characters shown per question
+  timeLimit: number | null;    // seconds; null = no limit (max 3600)
 }

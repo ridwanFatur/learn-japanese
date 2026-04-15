@@ -82,9 +82,21 @@ export default function KanaQuiz({
   }
 
   // ── Quiz in progress ─────────────────────────────────────────────────────────
-  const current   = questions[currentIndex];
-  const optCount  = current.options.length;
-  const gridCols  = optCount <= 4 ? 2 : optCount <= 6 ? 3 : 4;
+  const current    = questions[currentIndex];
+  const charCount  = current.characters.length;
+  const optCount   = current.options.length;
+  const gridCols   = optCount <= 4 ? 2 : optCount <= 6 ? 3 : 4;
+
+  // Scale character card size based on how many characters are displayed.
+  const cardSize =
+    charCount === 1 ? 'w-36 h-36' :
+    charCount <= 3  ? 'w-24 h-24' :
+    charCount <= 5  ? 'w-20 h-20' : 'w-16 h-16';
+
+  const charTextSize =
+    charCount === 1 ? 'text-6xl' :
+    charCount <= 3  ? 'text-4xl' :
+    charCount <= 5  ? 'text-3xl' : 'text-2xl';
 
   return (
     <div className="flex flex-col items-center gap-5">
@@ -112,13 +124,25 @@ export default function KanaQuiz({
         />
       </div>
 
-      {/* Character card */}
-      <div className="w-36 h-36 flex flex-col items-center justify-center bg-white rounded-2xl border-2 border-indigo-100 shadow-sm gap-1">
-        <span className="text-6xl font-medium text-gray-800 leading-none">
-          {current.character.character}
-        </span>
-        <span className="text-xs text-gray-300 capitalize">{current.character.category}</span>
+      {/* Character card(s) */}
+      <div className="flex items-center gap-2 justify-center flex-wrap">
+        {current.characters.map((char, idx) => (
+          <div key={idx} className={`flex flex-col items-center justify-center bg-white rounded-2xl border-2 border-indigo-100 shadow-sm gap-1 ${cardSize}`}>
+            <span className={`font-medium text-gray-800 leading-none ${charTextSize}`}>
+              {char.character}
+            </span>
+            {charCount === 1 && (
+              <span className="text-xs text-gray-300 capitalize">{char.category}</span>
+            )}
+          </div>
+        ))}
       </div>
+
+      {charCount > 1 && (
+        <p className="text-xs text-gray-400">
+          Choose the romaji that matches all {charCount} characters in order.
+        </p>
+      )}
 
       {/* Options grid — adapts to 2–8 choices */}
       <div

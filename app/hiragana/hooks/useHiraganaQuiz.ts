@@ -29,7 +29,7 @@ export function useHiraganaQuiz(questionCount = 10) {
   const selectAnswer = useCallback((answer: string) => {
     setState((prev) => {
       if (prev.isAnswered) return prev;
-      const correct = prev.questions[prev.currentIndex]?.correctAnswer;
+      const correct = prev.questions[prev.currentIndex]?.correctAnswer ?? '';
       return {
         ...prev,
         selectedAnswer: answer,

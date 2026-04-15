@@ -9,15 +9,18 @@ import type { KanaCategory, KanaType, QuizConfig } from '@/lib/types';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const MAX_QUESTIONS = 7;
+const MAX_QUESTIONS = 100;
 
 const TIME_OPTIONS: { value: number | null; label: string }[] = [
-  { value: null, label: 'No limit'    },
-  { value: 30,   label: '30 seconds'  },
-  { value: 60,   label: '1 minute'    },
-  { value: 90,   label: '1.5 minutes' },
-  { value: 120,  label: '2 minutes'   },
-  { value: 180,  label: '3 minutes'   },
+  { value: null,  label: 'No limit'  },
+  { value: 30,    label: '30 s'      },
+  { value: 60,    label: '1 min'     },
+  { value: 120,   label: '2 min'     },
+  { value: 300,   label: '5 min'     },
+  { value: 600,   label: '10 min'    },
+  { value: 900,   label: '15 min'    },
+  { value: 1800,  label: '30 min'    },
+  { value: 3600,  label: '60 min'    },
 ];
 
 /** Groups for the row-selection panel, in display order. */
@@ -115,6 +118,38 @@ function RowChip({
   );
 }
 
+/** Horizontal pill-button selector — used for time limit and chars-per-question. */
+function PillSelector<T extends string | number | null>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {options.map((opt) => {
+        const selected = opt.value === value;
+        return (
+          <button
+            key={String(opt.value)}
+            onClick={() => onChange(opt.value)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              selected
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'border border-gray-200 bg-white text-gray-600 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50'
+            }`}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 // ─── Main component ───────────────────────────────────────────────────────────
 
 interface Props {
@@ -127,11 +162,22 @@ export default function QuizConfig({ defaultConfig, storageKey, onStart }: Props
   const [cfg, setCfg] = useStoredConfig(storageKey, defaultConfig);
 
   const poolSize = getPoolSize(cfg);
-  const actualQuestions = Math.min(cfg.questionCount, poolSize);
+
+  // For single-char: questions are capped by pool size. For multi-char: no cap needed.
+  const actualQuestions =
+    cfg.charsPerQuestion === 1
+      ? Math.min(cfg.questionCount, poolSize)
+      : cfg.questionCount;
+
+  // canStart: for single-char, need enough pool chars for the option set;
+  // for multi-char, need at least charsPerQuestion chars.
+  const minPoolNeeded =
+    cfg.charsPerQuestion > 1 ? cfg.charsPerQuestion : cfg.optionCount;
+
   const canStart =
     cfg.kanaTypes.length > 0 &&
     cfg.selectedRows.length > 0 &&
-    poolSize >= cfg.optionCount;
+    poolSize >= minPoolNeeded;
 
   // ── Kana type helpers ──────────────────────────────────────────────────────
 
@@ -155,7 +201,11 @@ export default function QuizConfig({ defaultConfig, storageKey, onStart }: Props
 
   const handleStart = () => {
     if (!canStart) return;
-    onStart({ ...cfg, questionCount: actualQuestions });
+    const finalQuestionCount =
+      cfg.charsPerQuestion === 1
+        ? Math.min(cfg.questionCount, poolSize)
+        : cfg.questionCount;
+    onStart({ ...cfg, questionCount: finalQuestionCount });
   };
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -275,8 +325,8 @@ export default function QuizConfig({ defaultConfig, storageKey, onStart }: Props
         </p>
       </section>
 
-      {/* ── Numbers row ───────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-3 gap-3">
+      {/* ── Questions & Choices ───────────────────────────────────────────── */}
+      <div className="grid grid-cols-2 gap-3">
         {/* Quiz length */}
         <div className="bg-white border border-gray-200 rounded-2xl p-4 space-y-2">
           <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">
@@ -321,33 +371,46 @@ export default function QuizConfig({ defaultConfig, storageKey, onStart }: Props
           />
           <p className="text-xs text-gray-400">2 – 8 options</p>
         </div>
-
-        {/* Time limit */}
-        <div className="bg-white border border-gray-200 rounded-2xl p-4 space-y-2">
-          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">
-            Time Limit
-          </label>
-          <select
-            value={cfg.timeLimit ?? 'none'}
-            onChange={(e) =>
-              setCfg({
-                ...cfg,
-                timeLimit: e.target.value === 'none' ? null : parseInt(e.target.value),
-              })
-            }
-            className="w-full text-sm font-semibold text-gray-800 outline-none bg-transparent"
-          >
-            {TIME_OPTIONS.map(({ value, label }) => (
-              <option key={String(value)} value={value ?? 'none'}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <p className="text-xs text-gray-400">
-            {cfg.timeLimit ? `${cfg.timeLimit}s total` : 'Unlimited'}
-          </p>
-        </div>
       </div>
+
+      {/* ── Characters per question ───────────────────────────────────────── */}
+      <section className="bg-white border border-gray-200 rounded-2xl p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+              Characters per Question
+            </h3>
+            <p className="text-xs text-gray-400 mt-0.5">
+              How many kana are shown at once — pick the matching romaji combo.
+            </p>
+          </div>
+          <span className="text-2xl font-bold text-indigo-600">{cfg.charsPerQuestion}</span>
+        </div>
+        <PillSelector
+          options={[1,2,3,4,5,6,7,8].map((n) => ({ value: n, label: String(n) }))}
+          value={cfg.charsPerQuestion}
+          onChange={(v) => setCfg({ ...cfg, charsPerQuestion: v as number })}
+        />
+      </section>
+
+      {/* ── Time limit ────────────────────────────────────────────────────── */}
+      <section className="bg-white border border-gray-200 rounded-2xl p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            Time Limit
+          </h3>
+          <span className="text-xs font-semibold text-indigo-600">
+            {cfg.timeLimit == null ? 'Unlimited' : cfg.timeLimit >= 60
+              ? `${cfg.timeLimit / 60} min`
+              : `${cfg.timeLimit}s`}
+          </span>
+        </div>
+        <PillSelector
+          options={TIME_OPTIONS}
+          value={cfg.timeLimit}
+          onChange={(v) => setCfg({ ...cfg, timeLimit: v as number | null })}
+        />
+      </section>
 
       {/* ── Status banner ────────────────────────────────────────────────── */}
       <div
@@ -363,9 +426,11 @@ export default function QuizConfig({ defaultConfig, storageKey, onStart }: Props
             ? 'Select at least one kana type (Hiragana or Katakana).'
             : cfg.selectedRows.length === 0
             ? 'Select at least one row to quiz from.'
-            : poolSize < cfg.optionCount
-            ? `Only ${poolSize} character${poolSize !== 1 ? 's' : ''} in pool — reduce Choices to ${poolSize} or fewer, or select more rows.`
-            : `${actualQuestions} question${actualQuestions !== 1 ? 's' : ''} will be drawn from ${poolSize} characters across ${cfg.selectedRows.length} row${cfg.selectedRows.length !== 1 ? 's' : ''}.`}
+            : poolSize < minPoolNeeded
+            ? cfg.charsPerQuestion > 1
+              ? `Only ${poolSize} character${poolSize !== 1 ? 's' : ''} in pool — need at least ${cfg.charsPerQuestion} to form a question.`
+              : `Only ${poolSize} character${poolSize !== 1 ? 's' : ''} in pool — reduce Choices to ${poolSize} or fewer, or select more rows.`
+            : `${actualQuestions} question${actualQuestions !== 1 ? 's' : ''} · ${cfg.charsPerQuestion} char${cfg.charsPerQuestion !== 1 ? 's' : ''} each · ${poolSize} characters across ${cfg.selectedRows.length} row${cfg.selectedRows.length !== 1 ? 's' : ''}.`}
         </span>
       </div>
 

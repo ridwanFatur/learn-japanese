@@ -40,10 +40,11 @@ export function useKanaQuiz(defaultConfig: QuizConfig) {
     activeRef.current = false;
 
     const qs = new URLSearchParams({
-      kanaTypes:     cfg.kanaTypes.join(','),
-      rows:          cfg.selectedRows.join(','),
-      optionCount:   String(cfg.optionCount),
-      questionCount: String(cfg.questionCount),
+      kanaTypes:        cfg.kanaTypes.join(','),
+      rows:             cfg.selectedRows.join(','),
+      optionCount:      String(cfg.optionCount),
+      questionCount:    String(cfg.questionCount),
+      charsPerQuestion: String(cfg.charsPerQuestion ?? 1),
     });
 
     const res = await fetch(`/api/quiz/combined?${qs}`);

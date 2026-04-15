@@ -117,34 +117,70 @@ export function getCharacterAtPosition(
   return characters.find((c) => c.row === row && c.column === column);
 }
 
+/** Separator used between romaji values in multi-character answer options. */
+export const MULTI_CHAR_SEP = ' · ';
+
 /**
  * Generate quiz questions from a pool of characters.
  *
- * @param pool       Characters to draw questions from.
- * @param count      Number of questions to generate.
- * @param optionCount Number of answer choices per question (2–8).
+ * @param pool            Characters to draw questions from.
+ * @param count           Number of questions to generate.
+ * @param optionCount     Number of answer choices per question (2–8).
+ * @param charsPerQuestion Characters displayed per question (1–8).
  */
 export function generateQuizQuestions(
   pool: KanaCharacter[],
   count: number,
   optionCount = 4,
+  charsPerQuestion = 1,
 ): QuizQuestion[] {
   const quizzable = pool.filter((c) => c.quizzable);
-  if (quizzable.length === 0) return [];
+  if (quizzable.length === 0 || quizzable.length < charsPerQuestion) return [];
 
-  const allRomaji = [...new Set(quizzable.map((c) => c.romaji))];
-  const selected  = shuffle([...quizzable]).slice(0, Math.min(count, quizzable.length));
-  const clampedOptions = Math.min(optionCount, allRomaji.length);
+  // ── Single-character questions (original behaviour) ───────────────────────
+  if (charsPerQuestion === 1) {
+    const allRomaji      = [...new Set(quizzable.map((c) => c.romaji))];
+    const selected       = shuffle([...quizzable]).slice(0, Math.min(count, quizzable.length));
+    const clampedOptions = Math.min(optionCount, allRomaji.length);
 
-  return selected.map((char) => {
-    const wrongOptions = shuffle(
-      allRomaji.filter((r) => r !== char.romaji),
-    ).slice(0, clampedOptions - 1);
+    return selected.map((char) => {
+      const wrongOptions = shuffle(
+        allRomaji.filter((r) => r !== char.romaji),
+      ).slice(0, clampedOptions - 1);
 
-    return {
-      character: char,
-      options: shuffle([char.romaji, ...wrongOptions]),
-      correctAnswer: char.romaji,
-    };
-  });
+      return {
+        characters: [char],
+        options: shuffle([char.romaji, ...wrongOptions]),
+        correctAnswer: char.romaji,
+      };
+    });
+  }
+
+  // ── Multi-character questions ─────────────────────────────────────────────
+  const questions: QuizQuestion[] = [];
+
+  for (let q = 0; q < count; q++) {
+    const correctChars  = shuffle([...quizzable]).slice(0, charsPerQuestion);
+    const correctAnswer = correctChars.map((c) => c.romaji).join(MULTI_CHAR_SEP);
+
+    // Generate distinct wrong options (best-effort with a safety cap on attempts).
+    const wrongSet  = new Set<string>();
+    let   attempts  = 0;
+    const maxTries  = 300;
+
+    while (wrongSet.size < optionCount - 1 && attempts < maxTries) {
+      attempts++;
+      const wrongChars = shuffle([...quizzable]).slice(0, charsPerQuestion);
+      const wrongCombo = wrongChars.map((c) => c.romaji).join(MULTI_CHAR_SEP);
+      if (wrongCombo !== correctAnswer) wrongSet.add(wrongCombo);
+    }
+
+    questions.push({
+      characters:    correctChars,
+      options:       shuffle([correctAnswer, ...Array.from(wrongSet)]),
+      correctAnswer,
+    });
+  }
+
+  return questions;
 }

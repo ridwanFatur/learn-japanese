@@ -11,11 +11,12 @@ import { KanaCharacter, QuizConfig as QuizConfigType } from '@/lib/types';
 type Tab = 'chart' | 'cards' | 'quiz';
 
 const DEFAULT_CONFIG: QuizConfigType = {
-  kanaTypes:     ['hiragana'],
-  selectedRows:  ['a', 'ka', 'sa', 'ta', 'na', 'ha', 'ma', 'ya', 'ra', 'wa', 'n'],
-  optionCount:   4,
-  questionCount: 5,
-  timeLimit:     null,
+  kanaTypes:        ['hiragana'],
+  selectedRows:     ['a', 'ka', 'sa', 'ta', 'na', 'ha', 'ma', 'ya', 'ra', 'wa', 'n'],
+  optionCount:      4,
+  questionCount:    5,
+  charsPerQuestion: 1,
+  timeLimit:        null,
 };
 
 export default function HiraganaPage() {

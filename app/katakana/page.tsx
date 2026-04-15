@@ -12,11 +12,12 @@ import { KanaCharacter, QuizConfig as QuizConfigType } from '@/lib/types';
 type Tab = 'chart' | 'cards' | 'comparison' | 'quiz';
 
 const DEFAULT_CONFIG: QuizConfigType = {
-  kanaTypes:     ['katakana'],
-  selectedRows:  ['a', 'ka', 'sa', 'ta', 'na', 'ha', 'ma', 'ya', 'ra', 'wa', 'n'],
-  optionCount:   4,
-  questionCount: 5,
-  timeLimit:     null,
+  kanaTypes:        ['katakana'],
+  selectedRows:     ['a', 'ka', 'sa', 'ta', 'na', 'ha', 'ma', 'ya', 'ra', 'wa', 'n'],
+  optionCount:      4,
+  questionCount:    5,
+  charsPerQuestion: 1,
+  timeLimit:        null,
 };
 
 export default function KatakanaPage() {
