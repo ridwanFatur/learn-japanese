@@ -41,3 +41,43 @@ export interface QuizConfig {
   charsPerQuestion: number;    // 1–8: characters shown per question
   timeLimit: number | null;    // seconds; null = no limit (max 3600)
 }
+
+// ─── Drawing Test types ───────────────────────────────────────────────────────
+
+export interface StrokeAngle {
+  /** 0–359 degrees, clockwise from right (0=→, 90=↓, 135=↙, 45=↘) */
+  angle: number;
+  /** Tolerance in degrees. Default 60. */
+  tolerance: number;
+}
+
+export interface CharStrokeData {
+  character: string;
+  strokes: StrokeAngle[];
+}
+
+export interface DrawingTestConfig {
+  kanaType: KanaType;
+  selectedRows: string[];
+  questionCount: 5 | 10 | 20;
+  timePerQuestion: null | 15 | 30 | 60;
+}
+
+export type StrokePoint = { x: number; y: number };
+export type RawStroke = StrokePoint[];
+
+export interface QuestionEvaluation {
+  character: KanaCharacter;
+  userStrokes: RawStroke[];
+  strokeCountCorrect: boolean;
+  strokeOrderScore: number;       // 0–1
+  shapeSimilarityScore: number;   // 0–1
+  totalScore: number;             // 0–100
+  passed: boolean;
+}
+
+export interface DrawingTestResults {
+  config: DrawingTestConfig;
+  evaluations: QuestionEvaluation[];
+  totalScore: number;
+}
