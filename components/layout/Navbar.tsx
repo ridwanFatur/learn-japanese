@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const NAV_LINKS = [
-  { href: '/hiragana', label: 'Hiragana', kana: 'あ' },
-  { href: '/katakana', label: 'Katakana', kana: 'ア' },
-  { href: '/drawing',  label: 'Drawing',  kana: '書' },
+  { href: '/hiragana',   label: 'Hiragana',   kana: 'あ' },
+  { href: '/katakana',   label: 'Katakana',   kana: 'ア' },
+  { href: '/drawing',    label: 'Drawing',    kana: '書' },
+  { href: '/vocabulary', label: 'Kosakata',   kana: '語' },
+  { href: '/kanji',      label: 'Kanji',      kana: '漢' },
 ];
 
 export default function Navbar() {

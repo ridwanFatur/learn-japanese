@@ -81,3 +81,86 @@ export interface DrawingTestResults {
   evaluations: QuestionEvaluation[];
   totalScore: number;
 }
+
+// ─── Vocabulary types ─────────────────────────────────────────────────────────
+
+export type JLPTLevel = 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
+export type VocabQuizMode = 'jp-to-id' | 'id-to-jp';
+
+export interface VocabularyWord {
+  id: string;
+  japanese: string;        // e.g. "食べる"
+  reading: string;         // hiragana reading, e.g. "たべる"
+  romaji: string;          // e.g. "taberu"
+  indonesian: string;      // e.g. "makan"
+  partOfSpeech: string;    // e.g. "verb", "noun", "adjective"
+  level: JLPTLevel;
+}
+
+export interface VocabularyQuizQuestion {
+  word: VocabularyWord;
+  mode: VocabQuizMode;
+  options: string[];
+  correctAnswer: string;
+}
+
+export interface VocabularyQuizState {
+  questions: VocabularyQuizQuestion[];
+  currentIndex: number;
+  score: number;
+  selectedAnswer: string | null;
+  isAnswered: boolean;
+  isFinished: boolean;
+}
+
+export interface VocabularyQuizConfig {
+  level: JLPTLevel;
+  mode: VocabQuizMode;
+  questionCount: number;
+  optionCount: number;
+}
+
+// ─── Kanji types ──────────────────────────────────────────────────────────────
+
+export interface KanjiExample {
+  word: string;       // e.g. "食べ物"
+  reading: string;    // e.g. "たべもの"
+  meaning: string;    // e.g. "makanan"
+}
+
+export interface KanjiEntry {
+  id: string;
+  kanji: string;           // e.g. "食"
+  onyomi: string[];        // e.g. ["ショク", "ジキ"]
+  kunyomi: string[];       // e.g. ["た.べる", "く.う"]
+  meanings: string[];      // English meanings, e.g. ["eat", "food"]
+  indonesian: string[];    // Indonesian meanings, e.g. ["makan", "makanan"]
+  level: JLPTLevel;
+  strokeCount: number;
+  examples: KanjiExample[];
+}
+
+export type KanjiQuizType = 'meaning' | 'onyomi' | 'kunyomi';
+
+export interface KanjiQuizQuestion {
+  kanji: KanjiEntry;
+  type: KanjiQuizType;
+  options: string[];
+  correctAnswer: string;
+}
+
+export interface KanjiQuizState {
+  questions: KanjiQuizQuestion[];
+  currentIndex: number;
+  score: number;
+  selectedAnswer: string | null;
+  isAnswered: boolean;
+  isFinished: boolean;
+}
+
+export interface KanjiQuizConfig {
+  level: JLPTLevel;
+  type: KanjiQuizType;
+  questionCount: number;
+  optionCount: number;
+}
